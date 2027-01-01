@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cabo-Begleiter</title>
+<meta name="claude:search" content="Ein Punktezähler für das Kartenspiel Cabo. Runden eintragen, Cabo-Strafe und Kamikaze werden automatisch gewertet, dazu Rangliste, Verlauf und Kurzregeln. Dunkelblaue und helle Darstellung für das Handy.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@400;700;800&display=swap">
+<style>
+:root{--bg:#0f5c63;--bg2:#0a424b;--card:#fffaf0;--ink:#172a3a;--mute:#52636d;--line:#d9cfb8;--gold:#ffc53d;--red:#c9342f;--felt:#fff;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);background:var(--bg2)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b333a;--bg2:#061f25;--card:#17303a;--ink:#f6efdf;--mute:#a9bcc0;--line:#35525b;--red:#ff7b70;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0b333a;--bg2:#061f25;--card:#17303a;--ink:#f6efdf;--mute:#a9bcc0;--line:#35525b;--red:#ff7b70;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% 0,var(--bg),var(--bg2) 75%);color:var(--felt);font:16px/1.45 Nunito,system-ui,sans-serif}
+main{max-width:32rem;margin:auto;padding:1rem}
+h1,h2{font-family:"Lilita One",system-ui,sans-serif;font-weight:400}
+h1{text-align:center;font-size:3.4rem;letter-spacing:.12em;color:var(--gold);margin:.25rem 0 .75rem;text-shadow:0 4px 0 rgba(0,0,0,.35)}
+h2{font-size:1.4rem;margin:.25rem 0 .6rem}
+.panel,details,.scroll.pad{background:var(--card);color:var(--ink);border-radius:1.1rem;padding:.9rem;margin:0 0 1rem;box-shadow:0 5px 0 rgba(0,0,0,.25)}
+input,select,button{font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:.8rem;padding:.6rem .75rem;min-height:3rem}
+button{cursor:pointer;font-weight:800}
+button:active{transform:translateY(2px)}
+button.go{width:100%;margin-top:.6rem;background:var(--gold);border-color:var(--gold);color:#172a3a;font-family:"Lilita One",sans-serif;font-weight:400;font-size:1.25rem;box-shadow:0 4px 0 #b9861a}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.row{display:flex;gap:.5rem;align-items:center;margin:.5rem 0}
+.row>.grow{flex:1;min-width:0;overflow-wrap:anywhere}
+.row input[type=number]{width:5.5rem;text-align:center;font-weight:800;font-size:1.2rem}
+input[type=checkbox]{min-height:0;width:1.4rem;height:1.4rem;flex:none}
+.mute,small{color:var(--mute)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:separate;border-spacing:.25rem 0;font-variant-numeric:tabular-nums}
+th,td{text-align:center;padding:.4rem .15rem;border-bottom:1px solid var(--line);vertical-align:top}
+th:first-child,td:first-child{text-align:left;width:1.8rem;color:var(--mute)}
+.pad th{border:2px solid var(--line);border-radius:.8rem;min-width:3.4rem;font-size:.85rem;overflow-wrap:anywhere;vertical-align:bottom}
+.pad th:first-child{border:0}
+.pad th b{display:block;font:400 2.1rem/1.15 "Lilita One",sans-serif}
+.pad th.first{border-color:var(--gold);background:var(--gold);color:#172a3a}
+.tag{display:block;width:max-content;margin:.15rem auto 0;padding:0 .4rem;border-radius:99px;font-size:.78rem;font-weight:800;border:2px solid var(--red);color:var(--red)}
+.tag.info{border-color:var(--line);color:var(--mute)}
+.err{color:var(--red);font-weight:800}
+summary{cursor:pointer;font-weight:800}
+
+.panel{margin-bottom:.75rem}
+body{padding-bottom:6.5rem}
+h1{font-size:2.4rem}
+.player{display:block;width:100%;text-align:left;background:var(--card);color:var(--ink);border-radius:1rem;padding:.7rem .9rem;margin:.5rem 0;border:3px solid transparent}
+.player.first{border-color:var(--gold)}
+.player .row{margin:0}.player b{font:400 2.2rem/1 "Lilita One",sans-serif}
+.bar{height:.45rem;border-radius:9px;background:var(--line);margin-top:.5rem;overflow:hidden}.bar i{display:block;height:100%;background:var(--gold)}
+.chip{min-height:2.75rem;padding:.3rem .7rem;font-size:.9rem}
+.chip[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#172a3a}
+.entry{background:var(--card);color:var(--ink);border-radius:1rem;padding:.6rem .75rem;margin:.5rem 0}
+.entry.won{opacity:.5;filter:grayscale(1)}
+.entry input{width:5rem;text-align:center;font-size:1.3rem;font-weight:800;margin-left:auto}
+input:disabled{background:var(--line)}
+.dock{position:fixed;left:0;right:0;bottom:0;background:var(--bg2);padding:.6rem 1rem calc(.6rem + env(safe-area-inset-bottom,0px))}
+.dock>div{max-width:30rem;margin:auto;display:flex;gap:.5rem}
+.dock button{flex:1}.dock .go{margin:0;flex:2}
+.nav{display:flex;gap:.4rem;margin-bottom:.75rem}.nav button{flex:1}
+dialog{margin:auto;width:min(20rem,90vw);text-align:center;background:var(--card);color:var(--ink);border:0;border-radius:1.2rem;padding:1.25rem}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+dialog .yes{background:var(--gold);border-color:var(--gold);color:#172a3a}
+</style>
+</head>
+<body>
+<main><h1>CABO</h1><div style="text-align:right"><button class="chip" id="lang"></button></div><div id="app"></div></main>
+<dialog id="ask" aria-labelledby="askt"><h2 id="askt">Neues Spiel starten?</h2><p>Alle Punkte des aktuellen Spiels werden gelöscht.</p><div class="row"><button class="grow" id="no" autofocus>Nein</button><button class="grow yes" id="yes">Ja</button></div></dialog>
+<script>
+const KEY='cabo-begleiter';
+let S={players:[],rounds:[],penalty:10,reset:true};
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.players)S=d}catch(e){}
+const RULES=`
+<p>Jede Person hat 4 verdeckte Karten und sieht sich zu Beginn 2 davon an. Ziel ist eine möglichst niedrige Summe.</p>
+<p>Am Zug ziehst du vom Nachziehstapel (tauschen oder abwerfen) oder nimmst die oberste Ablagekarte (dann musst du tauschen). Statt zu ziehen kannst du „Cabo“ rufen, danach sind alle anderen noch einmal dran.</p>
+<div class="scroll"><table>
+<tr><th>Karte</th><th>Aktion beim Abwerfen nach dem Ziehen</th></tr>
+<tr><td>7, 8</td><td>Eigene Karte ansehen</td></tr>
+<tr><td>9, 10</td><td>Fremde Karte ansehen</td></tr>
+<tr><td>11, 12</td><td>Karten blind tauschen</td></tr>
+<tr><td>0–6, 13</td><td>Keine</td></tr>
+</table></div>
+<p>Mehrere gleiche Karten darfst du zusammen gegen eine neue tauschen. Liegst du falsch, behältst du sie und die gezogene kommt dazu.</p>
+<p><b>Kamikaze:</b> Wer genau zwei 12er und zwei 13er hat, bekommt 0, alle anderen 50.</p>
+`;
+const RULES_EN=`<p>Each player has 4 face-down cards and looks at 2 of them at the start. The goal is the lowest total.</p>
+<p>On your turn, draw from the deck (swap or discard) or take the top discard (then you must swap). Instead of drawing you can call “Cabo”; everyone else then gets one more turn.</p>
+<div class="scroll"><table><tr><th>Card</th><th>Action when discarded after drawing</th></tr><tr><td>7, 8</td><td>Peek at your own card</td></tr><tr><td>9, 10</td><td>Spy on another player’s card</td></tr><tr><td>11, 12</td><td>Blind swap</td></tr><tr><td>0–6, 13</td><td>None</td></tr></table></div>
+<p>You may exchange several matching cards for one new card. If you are wrong, you keep them and also take the drawn card.</p>
+<p><b>Kamikaze:</b> A player with exactly two 12s and two 13s scores 0, everyone else 50.</p>`;
+const L=(de,en)=>S.lang==='en'?en:de;
+const app=document.getElementById('app'),$=id=>document.getElementById(id);
+let setup=['',''],view='stand',D=null,sure=false;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const esc=t=>t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function score(r){
+  if(r.kami>=0)return S.players.map((_,i)=>i===r.kami?0:50);
+  if(r.win>=0)return r.cards.map((v,i)=>i===r.win?0:i===r.caller?v+S.penalty:v);
+  const min=Math.min(...r.cards);
+  return r.cards.map((v,i)=>i!==r.caller?v:v===min?0:v+S.penalty);
+}
+function totals(rounds=S.rounds){
+  const t=S.players.map(()=>0),used=[],resets=[];
+  const hist=rounds.map(r=>{const p=score(r),x=[];p.forEach((v,i)=>{t[i]+=v;if(S.reset&&t[i]===100&&!used[i]){t[i]=50;used[i]=x[i]=true}});resets.push(x);return p});
+  return{t,hist,resets};
+}
+function on(sel,f){app.querySelectorAll(sel).forEach(e=>e.onclick=()=>f(e))}
+function renderSetup(){
+  app.innerHTML=`<div class="panel"><h2>${L('Wer spielt mit?','Who is playing?')}</h2>
+  ${setup.map((n,i)=>`<div class="row"><input class="grow" data-n="${i}" maxlength="20" placeholder="${L('Person','Player')} ${i+1}" aria-label="Name ${i+1}" value="${esc(n)}">${setup.length>2?`<button data-del="${i}" aria-label="${L('Person entfernen','Remove player')}">✕</button>`:''}</div>`).join('')}
+  ${setup.length<5?`<button id="add">+ ${L('Person','Player')}</button>`:''}
+  <div class="row"><label class="grow" for="pen">${L('Strafe bei falschem Cabo','Penalty for a failed Cabo')}</label><select id="pen"><option value="10">+10</option><option value="5">+5</option></select></div>
+  <label class="row"><input type="checkbox" id="res" ${S.reset?'checked':''}><span class="grow">${L('Genau 100 Punkte fällt auf 50 (einmal pro Person)','Exactly 100 points drops to 50 (once per player)')}</span></label>
+  <button class="go" id="start">${L('Spiel starten','Start game')}</button></div><details><summary>${L('Regeln','Rules')}</summary>${L(RULES,RULES_EN)}</details>`;
+  $('pen').value=S.penalty;$('pen').onchange=e=>S.penalty=+e.target.value;
+  $('res').onchange=e=>S.reset=e.target.checked;
+  app.querySelectorAll('[data-n]').forEach(e=>e.oninput=()=>setup[e.dataset.n]=e.value);
+  on('[data-del]',e=>{setup.splice(+e.dataset.del,1);renderSetup()});
+  on('#add',()=>{setup.push('');renderSetup()});
+  on('#start',()=>{S.players=setup.map((n,i)=>n.trim()||L('Person ','Player ')+(i+1));S.rounds=[];view='stand';save();render()});
+}
+function texts(){
+  document.documentElement.lang=L('de','en');
+  $('lang').textContent=L('English','Deutsch');
+  $('askt').textContent=L('Neues Spiel starten?','Start a new game?');
+  $('ask').querySelector('p').textContent=L('Alle Punkte des aktuellen Spiels werden gelöscht.','All points of the current game will be deleted.');
+  $('no').textContent=L('Nein','No');$('yes').textContent=L('Ja','Yes');
+}
+function render(){
+  texts();
+  if(!S.players.length)return renderSetup();
+  if(D)return renderEntry();
+  const{t,hist,resets}=totals(),over=t.some(v=>v>100),best=Math.min(...t),n=S.rounds.length;
+  let h=`<div class="nav">${[['stand',L('Stand','Scores')],['verlauf',L('Verlauf','History')],['regeln',L('Regeln','Rules')]].map(([k,l])=>`<button class="chip" data-v="${k}" aria-pressed="${view===k}">${l}</button>`).join('')}</div>`;
+  if(view==='stand'){
+    h+=`<h2>${over?L('Spielende: ','Game over: ')+S.players.filter((_,i)=>t[i]===best).map(esc).join(L(' und ',' and '))+L(' gewinnt',' wins'):n?L('Nach Runde ','After round ')+n:L('Bereit für Runde 1','Ready for round 1')}</h2>`;
+    h+=S.players.map((p,i)=>i).sort((a,b)=>t[a]-t[b]).map(i=>`<div class="player ${n&&t[i]===best?'first':''}"><div class="row"><span class="grow">${esc(S.players[i])}<br><small>${n?L('zuletzt +','last +')+hist[n-1][i]:L('noch keine Punkte','no points yet')}</small></span><b>${t[i]}</b></div><div class="bar"><i style="width:${Math.min(t[i],100)}%"></i></div></div>`).join('');
+  }else if(view==='verlauf'){
+    h+=`<div class="scroll pad"><table><tr><th></th>${S.players.map((p,i)=>`<th>${esc(p)}<b>${t[i]}</b></th>`).join('')}</tr>
+    ${hist.map((p,r)=>{const d=S.rounds[r];return `<tr><td>${r+1}</td>${p.map((v,i)=>{const extra=d.kami<0&&v?v-d.cards[i]:0;return `<td>${v-extra}${extra?`<span class="tag">+${extra}</span>`:''}${d.caller===i?'<span class="tag info">Cabo</span>':''}${d.kami===i?'<span class="tag info">Kamikaze</span>':''}${resets[r][i]?`<span class="tag info">${L('auf 50','to 50')}</span>`:''}</td>`}).join('')}</tr>`}).join('')}</table></div>`;
+    if(n)h+=`<button id="fix">${L('Letzte Runde korrigieren','Edit last round')}</button>`;
+  }else h+=`<div class="panel">${L(RULES,RULES_EN)}</div>`;
+  h+=`<div class="dock"><div><button id="new">${L('Neues Spiel','New game')}</button>${over?'':`<button class="go" id="enter">${L('Runde '+(n+1)+' eintragen','Enter round '+(n+1))}</button>`}</div></div>`;
+  app.innerHTML=h;
+  on('[data-v]',e=>{view=e.dataset.v;sure=false;render()});
+  on('#enter',()=>{D={edit:false,caller:-1,win:-1,kami:-1,cards:S.players.map(()=>'')};sure=false;render();scrollTo(0,0)});
+  on('#fix',()=>{const r=S.rounds[n-1],w=r.win>=0?r.win:-1;D={edit:true,caller:r.caller,win:w,kami:r.kami,cards:r.cards.map((v,i)=>i===w||r.kami>=0?'':String(v))};render();scrollTo(0,0)});
+  on('#new',()=>$('ask').showModal());
+}
+function renderEntry(){
+  const k=D.kami>=0,nr=S.rounds.length+(D.edit?0:1);
+  app.innerHTML=`<h2>${L('Runde '+nr+' eintragen','Enter round '+nr)}</h2><p>${L('Tippe an, wer gewonnen und wer Cabo gerufen hat.','Tap who won and who called Cabo.')}</p>
+  ${S.players.map((p,i)=>{const won=!k&&D.win===i;return `<div class="entry ${won?'won':''}"><b>${esc(p)}</b><div class="row">
+    <button class="chip" data-w="${i}" aria-pressed="${won}" ${k?'disabled':''}>${L('Sieger','Winner')}</button>
+    <button class="chip" data-c="${i}" aria-pressed="${D.caller===i}">Cabo</button>
+    <input type="number" inputmode="numeric" min="0" max="52" data-p="${i}" aria-label="${L('Kartensumme','Card total')} ${esc(p)}" placeholder="${L('Pkt.','Pts')}" value="${won?0:k?(D.kami===i?0:50):D.cards[i]}" ${won||k?'disabled':''}></div>
+    ${!k&&D.caller===i&&D.win>=0&&!won?`<small class="err">${L('Cabo verfehlt','Cabo failed')}: +${S.penalty} ${L('Strafe kommen dazu','penalty added')}</small>`:''}</div>`}).join('')}
+  <details ${k?'open':''}><summary>${L('Sonderfall Kamikaze','Special case: Kamikaze')}</summary><div class="row"><label class="grow" for="kami">${L('Wer hat 12, 12, 13, 13?','Who has 12, 12, 13, 13?')}</label><select id="kami"><option value="-1">${L('Niemand','Nobody')}</option>${S.players.map((p,i)=>`<option value="${i}">${esc(p)}</option>`).join('')}</select></div></details>
+  <p class="err" id="err" role="alert" style="color:#ffc53d"></p>
+  <div class="dock"><div><button id="cancel">${L('Abbrechen','Cancel')}</button><button class="go" id="ok">${L('Runde speichern','Save round')}</button></div></div>`;
+  $('kami').value=D.kami;$('kami').onchange=e=>{D.kami=+e.target.value;render()};
+  app.querySelectorAll('[data-p]').forEach(e=>e.oninput=()=>D.cards[e.dataset.p]=e.value);
+  on('[data-w]',e=>{const i=+e.dataset.w;D.win=D.win===i?-1:i;render()});
+  on('[data-c]',e=>{const i=+e.dataset.c;D.caller=D.caller===i?-1:i;render()});
+  on('#cancel',()=>{D=null;render()});
+  on('#ok',()=>{
+    const win=k?-1:D.win,cards=S.players.map((_,i)=>k||i===win?0:D.cards[i]===''?NaN:Number(D.cards[i]));
+    if(!k&&win<0)return $('err').textContent=L('Tippe bei einer Person auf „Sieger“.','Tap “Winner” for one player.');
+    if(cards.some(v=>!Number.isInteger(v)||v<0||v>52))return $('err').textContent=L('Trage für alle anderen eine Zahl von 0 bis 52 ein.','Enter a number from 0 to 52 for everyone else.');
+    const r={cards,caller:D.caller,kami:D.kami,win};
+    if(D.edit)S.rounds[S.rounds.length-1]=r;else S.rounds.push(r);
+    D=null;view='stand';save();render();scrollTo(0,0);
+  });
+}
+$('no').onclick=()=>$('ask').close();
+$('yes').onclick=()=>{$('ask').close();setup=[...S.players];S.players=[];S.rounds=[];view='stand';save();render();scrollTo(0,0)};
+$('lang').onclick=()=>{S.lang=L('en','de');save();render()};
+render();
+</script>
+</body>
+</html>
