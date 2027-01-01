@@ -61,6 +61,10 @@ dialog{margin:auto;width:min(20rem,90vw);text-align:center;background:var(--card
 dialog::backdrop{background:rgba(0,0,0,.6)}
 dialog .yes{background:var(--gold);border-color:var(--gold);color:#172a3a}
 </style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0f5c63">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 </head>
 <body>
 <main><h1>CABO</h1><div style="text-align:right"><button class="chip" id="lang"></button></div><div id="app"></div></main>
@@ -176,5 +180,6 @@ $('yes').onclick=()=>{$('ask').close();setup=[...S.players];S.players=[];S.round
 $('lang').onclick=()=>{S.lang=L('en','de');save();render()};
 render();
 </script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script>
 </body>
 </html>
